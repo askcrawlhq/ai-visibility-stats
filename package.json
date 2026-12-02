@@ -1,0 +1,23 @@
+{
+  "name": "ai-visibility-stats",
+  "version": "0.1.0",
+  "description": "Brand mention rate, citation rate and competitor share in AI answers (ChatGPT, Perplexity, Gemini, AI Overviews…), with Wilson and cluster-bootstrap 95% intervals and a not-enough-data flag. No dependencies.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts", "src", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["ai visibility", "generative engine optimization", "geo", "llm visibility", "share of voice", "brand mentions", "citation rate", "wilson interval", "bootstrap", "confidence interval", "chatgpt", "perplexity", "ai overviews"],
+  "homepage": "https://github.com/askcrawlhq/ai-visibility-stats#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/askcrawlhq/ai-visibility-stats.git" },
+  "bugs": { "email": "support@askcrawl.com" },
+  "author": "AskCrawl <support@askcrawl.com>",
+  "license": "MIT"
+}
