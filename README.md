@@ -2,6 +2,8 @@
 
 How often does an AI platform mention your brand, cite your site, or name you before a competitor? Ask the same question many times and the answers vary, so a single percentage isn't enough. This package turns repeated AI answers into **mention rate, citation rate and competitor share, each with a 95% interval and a flag that says whether there is enough data**.
 
+**中文：** AI 可见度统计的小工具包。同一个问题问 AI 很多次，回答每次都不一样，单个百分比说明不了问题。这个包把多次采样的 AI 回答（ChatGPT、Perplexity、Gemini、Google AI 概览、DeepSeek、豆包、元宝、千问……）算成**品牌提及率、域名引用率和竞品份额，每个都带 95% 区间和"样本够不够"的标记**，用于 GEO 监测和 AI 搜索里的品牌曝光分析。零依赖、不联网。
+
 - Works with answers from any source: ChatGPT, Perplexity, Gemini, Google AI Overviews, Copilot, DeepSeek, Doubao, your own scraper or a CSV export.
 - No dependencies, no network. Node.js 18+, ESM, types included.
 - The same input always gives the same result, whatever the order of the answers.
@@ -30,6 +32,39 @@ for (const row of report.rows) {
   console.log(row.engine, `mentioned in ${value} (95% ${low}–${high})`, enough ? "" : "(not enough data)");
   for (const each of row.brands) console.log("  ", each.brand, "mentioned first in", each.first_share.value);
 }
+```
+
+## With real AI answers / 配合真实 AI 回答
+
+Answers from the [`askcrawl`](https://www.npmjs.com/package/askcrawl) client (AI search visibility / GEO data API) can be passed in as they are. The public demo key `ac_DEMO-public-samples-no-charge` returns one real saved answer per platform and never charges:
+[`askcrawl`](https://www.npmjs.com/package/askcrawl)（AI 可见度 / GEO 数据 API）拿到的回答可以直接传进来。公开演示 Key `ac_DEMO-public-samples-no-charge` 每个端返回一条真实样例，不收费：
+
+```js
+import { AskCrawl } from "askcrawl";
+import { visibility } from "ai-visibility-stats";
+
+const client = new AskCrawl({ apiKey: "ac_DEMO-public-samples-no-charge" });
+const job = await client.ask({ prompts: ["best crm for small business"], engines: ["chatgpt.web"], maxPrice: "0.05" });
+const answers = [];
+for await (const answer of client.answers(job.id)) answers.push(answer);
+
+const report = visibility(answers, { brand: "HubSpot", domains: ["hubspot.com"] });
+for (const row of report.rows.filter((r) => r.mention_rate.value)) console.log(row.engine, row.mention_rate.value, row.citation_rate.value, row.mention_rate.enough);
+```
+
+Real output (2026-12-06). One sample per platform is never enough, and `null` means the platform gave no sources to check, not 0%:
+真实输出（2026-12-06）。每个端只有一条样本，所以 `enough` 都是 `false`；`null` 表示这个端这次没有可核对的来源，不是 0%：
+
+```text
+claude.api 1 0 false
+copilot.web 1 0 false
+doubao.web 1 0 false
+doubao.web_signed_out 1 null false
+google.ai_overview 1 null false
+naver.ai_briefing 1 null false
+naver.ai_tab 1 0 false
+perplexity.api 1 null false
+perplexity.web 1 0 false
 ```
 
 Each answer needs only `prompt` and `engine`. The rest is optional:
