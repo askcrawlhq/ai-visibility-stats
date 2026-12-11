@@ -70,6 +70,8 @@ export interface Target extends BrandTarget {
 export interface Rate {
   count: number;
   sample_size: number;
+  /** Distinct answers in sample_size: the same text for the same prompt (after trimming and collapsing whitespace) counts once; an answer without text counts once. The interval and enough use it; value counts every result. */
+  distinct_sample_size: number;
   /** Prompts with data. With several prompts, value is the average of per-prompt rates. */
   prompt_count: number;
   /** null: no data, or not measured. Never the same as 0%. */
@@ -77,7 +79,7 @@ export interface Rate {
   low: number | null;
   high: number | null;
   method: "wilson_95" | "cluster_bootstrap_95" | null;
-  /** true only when every threshold is met (MIN_SAMPLES, MIN_PROMPTS, MAX_MISSING_SHARE, MAX_UNKNOWN_SHARE). */
+  /** true only when every threshold is met (MIN_SAMPLES distinct answers, MIN_PROMPTS, MAX_MISSING_SHARE, MAX_UNKNOWN_SHARE). */
   enough: boolean;
 }
 export interface StatusCounts {
@@ -111,6 +113,10 @@ export interface VisibilityRow {
   };
   prompt_count: number;
   status_counts: StatusCounts;
+  /** Distinct answers among the answered results: the same text for the same prompt counts once. */
+  distinct_answers: number;
+  /** A sentence when some answers were returned more than once; null when every answer is distinct. */
+  duplicate_note: string | null;
   answer_rate: Rate;
   mention_rate: Rate;
   citation_rate: Rate;

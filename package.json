@@ -1,6 +1,6 @@
 {
   "name": "ai-visibility-stats",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "AI visibility stats for GEO: brand mention rate, citation rate and competitor share in AI answers (ChatGPT, Perplexity, Gemini, AI Overviews, DeepSeek, Doubao…), with Wilson and cluster-bootstrap 95% intervals and a not-enough-data flag. No dependencies. AI 可见度 / GEO 监测统计。",
   "type": "module",
   "exports": {

@@ -101,7 +101,9 @@ One row per engine (and per distinct set of collection conditions):
   engine: "chatgpt",
   prompt_count,                 // prompts with answers in this row
   status_counts: { answered, no_answer, refused, failed, pending },
-  answer_rate:   { count, sample_size, prompt_count, value, low, high, method, enough },
+  distinct_answers,             // answered results with different text (repeats of one answer count once)
+  duplicate_note,               // a sentence when some answers came back more than once, otherwise null
+  answer_rate:   { count, sample_size, distinct_sample_size, prompt_count, value, low, high, method, enough },
   mention_rate:  { … },         // same shape; value, low and high are null when not measured
   citation_rate: { … },
   search_unknown,               // answered, but can't tell whether it searched
@@ -134,7 +136,8 @@ One row per engine (and per distinct set of collection conditions):
 
 ### Values and intervals
 
-- **One prompt:** the rate is `count / sample_size`, with a Wilson score interval.
+- **Repeated answers count once in the interval.** Some platforms (Google AI Overviews, AI Mode, Baidu AI Search) return word-for-word the same answer to the same prompt for a while. Answers to the same prompt whose text is identical after trimming and collapsing whitespace count once in `distinct_sample_size`; an answer without text counts once. Intervals and `enough` use `distinct_sample_size`; `value` still counts every result. Only identical text is merged, never similar text.
+- **One prompt:** the rate is `count / sample_size`, with a Wilson score interval over `distinct_sample_size`.
 - **Several prompts:** each prompt gets its own rate and the rates are averaged, so **each prompt counts equally**. The interval comes from resampling prompts, not answers (repeated answers to one prompt are alike), 5,000 times, with Hesterberg's expanded percentile method.
 - **Resampling alone can give false certainty**, so with fewer than 10 prompts, or fewer than 6 that differ from the most common result, the interval is widened to the Wilson interval that counts each prompt as one sample. Example: 20 prompts × 30 samples, all 0%, give an upper limit of 16%, not the 0.6% you'd get from 600 samples. If 5% of similar prompts always mentioned the brand, there would be a 36% chance that none of them were among your 20.
 
@@ -144,7 +147,7 @@ One row per engine (and per distinct set of collection conditions):
 
 | Requirement | Threshold | Why |
 |---|---|---|
-| Answers | 30 | With 30, the widest Wilson interval is about ±17 points |
+| Distinct answers | 30 | With 30, the widest Wilson interval is about ±17 points. 8 copies of one answer count as 1 |
 | Prompts, when there are several | 10 | With fewer, the interval misses cases not seen. 10 is the minimum from simulations |
 | Failed and pending | at most 20% | Failures often aren't random |
 | Unknown outcomes | at most 5% | Why a result is unknown often depends on what it is |

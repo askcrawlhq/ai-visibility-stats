@@ -55,14 +55,27 @@ test("several prompts: each prompt counts equally, with a resampled interval", (
   assert.equal(row.mention_rate.value, Math.round(((0.1 + 4 / 3) / 10) * 1e6) / 1e6);
 });
 
-test("enough needs 30 answers, 10 prompts with several, few failures and few unknowns", () => {
-  const make = (prompts, samples, extra = []) => [...times(prompts, (p) => times(samples, (i) => ({ prompt: `q${p}`, engine: "e", text: (p + i) % 3 === 0 ? "Acme" : "no" }))).flat(), ...extra];
+test("enough needs 30 distinct answers, 10 prompts with several, few failures and few unknowns", () => {
+  // Every answer has its own text: answers with the same text count once (see below).
+  const make = (prompts, samples, extra = []) => [...times(prompts, (p) => times(samples, (i) => ({ prompt: `q${p}`, engine: "e", text: `${(p + i) % 3 === 0 ? "Acme" : "no"} ${i}` }))).flat(), ...extra];
   assert.equal(visibility(make(1, MIN_SAMPLES), target).rows[0].mention_rate.enough, true);
   assert.equal(visibility(make(1, MIN_SAMPLES - 1), target).rows[0].mention_rate.enough, false);
   assert.equal(visibility(make(10, 3), target).rows[0].mention_rate.enough, true);
   assert.equal(visibility(make(9, 4), target).rows[0].mention_rate.enough, false);
   const failures = times(10, (p) => ({ prompt: `q${p}`, engine: "e", status: "failed" }));
   assert.equal(visibility(make(10, 3, failures), target).rows[0].mention_rate.enough, false);
+});
+
+test("the same answer returned many times counts once in the interval and in enough, not in value", () => {
+  const copies = (count, text) => times(count, () => ({ prompt: "q", engine: "e", text }));
+  const [row] = visibility([...copies(30, "Acme is best"), ...copies(10, "  Acme   is best\n")], target).rows;
+  assert.deepEqual([row.mention_rate.value, row.mention_rate.sample_size, row.mention_rate.distinct_sample_size, row.mention_rate.enough], [1, 40, 1, false]);
+  assert.equal(row.distinct_answers, 1);
+  assert.match(row.duplicate_note, /40 answered results contain only 1 distinct answer/);
+  const [mixed] = visibility([...copies(6, "Acme"), ...copies(1, "Beta"), ...copies(1, "Gamma")], target).rows;
+  assert.deepEqual([mixed.mention_rate.value, mixed.mention_rate.distinct_sample_size, mixed.distinct_answers], [0.75, 3, 3]);
+  const [unique] = visibility([...copies(1, "Acme"), ...copies(1, "Beta")], target).rows;
+  assert.deepEqual([unique.distinct_answers, unique.duplicate_note], [2, null]);
 });
 
 test("competitor share: brand first, then competitors; first_share splits answers that mention any", () => {
