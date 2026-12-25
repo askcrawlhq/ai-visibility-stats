@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Method 1.4.0.
+
+- Same results as before. The version moves together with the AskCrawl API, where a before-and-after comparison over several prompts now needs 24 distinct answers on each side instead of 30. This package does not compare batches, and a rate still needs 30.
+
 ## 0.2.0 (2026-12-11)
 
 Method 1.2.0.

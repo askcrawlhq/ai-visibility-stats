@@ -36,15 +36,16 @@ for (const row of report.rows) {
 
 ## With real AI answers / 配合真实 AI 回答
 
-Answers from the [`askcrawl`](https://www.npmjs.com/package/askcrawl) client (AI search visibility / GEO data API) can be passed in as they are. The public demo key `ac_DEMO-public-samples-no-charge` returns one real saved answer per platform and never charges:
-[`askcrawl`](https://www.npmjs.com/package/askcrawl)（AI 可见度 / GEO 数据 API）拿到的回答可以直接传进来。公开演示 Key `ac_DEMO-public-samples-no-charge` 每个端返回一条真实样例，不收费：
+Answers from the [`askcrawl`](https://www.npmjs.com/package/askcrawl) client ([Python on PyPI](https://pypi.org/project/askcrawl/)) can be passed in as they are. The public demo key `ac_DEMO-public-samples-no-charge` returns one real saved answer per platform and never charges (get your own key in the [console](https://www.askcrawl.com/console/keys/?utm_source=ai-visibility-stats)):
+[`askcrawl`](https://www.npmjs.com/package/askcrawl)（[Python 版 PyPI](https://pypi.org/project/askcrawl/)，AI 可见度 / GEO 数据 API）拿到的回答可以直接传进来。公开演示 Key `ac_DEMO-public-samples-no-charge` 每个端返回一条真实样例，不收费（[控制台建 Key](https://www.askcrawl.com/zh/console/keys/?utm_source=ai-visibility-stats)）：
 
 ```js
 import { AskCrawl } from "askcrawl";
 import { visibility } from "ai-visibility-stats";
 
 const client = new AskCrawl({ apiKey: "ac_DEMO-public-samples-no-charge" });
-const job = await client.ask({ prompts: ["best crm for small business"], engines: ["chatgpt.web"], maxPrice: "0.05" });
+// Rerun to get the same job at no extra charge. For a new run, change run-1 to run-2.
+const job = await client.ask({ prompts: ["best crm for small business"], engines: ["chatgpt.web"], maxPrice: "0.05", idempotencyKey: "visibility-stats-crm-chatgpt-d7bb562f-run-1" });
 const answers = [];
 for await (const answer of client.answers(job.id)) answers.push(answer);
 
@@ -52,7 +53,7 @@ const report = visibility(answers, { brand: "HubSpot", domains: ["hubspot.com"] 
 for (const row of report.rows.filter((r) => r.mention_rate.value)) console.log(row.engine, row.mention_rate.value, row.citation_rate.value, row.mention_rate.enough);
 ```
 
-Real output (2026-12-06). One sample per platform is never enough, and `null` means the platform gave no sources to check, not 0%:
+Real output (2026-12-06). One sample per platform, so `enough` is `false`; `null` means there were no sources to check, not 0%:
 真实输出（2026-12-06）。每个端只有一条样本，所以 `enough` 都是 `false`；`null` 表示这个端这次没有可核对的来源，不是 0%：
 
 ```text
@@ -189,12 +190,11 @@ brandMentions(text, citations, [{ brand: "HubSpot", domains: ["hubspot.com"] }, 
 // [{ brand: "HubSpot", key: "hubspot", position: 1, cited: true }, …]
 ```
 
-## What the results can't tell you
+## How to read the results
 
-- **30 samples aren't enough for rankings.** With 15 of 30, the interval is about 33%–67%. A 10–20 point gap between brands could be chance. `enough: true` doesn't mean you can rank them.
-- Back-to-back samples of one prompt usually aren't independent, so the real error may be larger than the interval for one prompt. Use at least 10 prompts and spread samples over time.
-- Intervals apply to prompts like the ones you used, not to everything users might ask.
-- Intervals don't include errors from brand matching or bias from failures.
+- **To rank brands, look at the intervals.** With 15 of 30, the interval is about 33%–67%, so collect more than 30 samples when brands are 10–20 points apart.
+- Use at least 10 prompts and spread samples over time: back-to-back samples of one prompt tend to resemble each other.
+- Intervals cover sampling variation for prompts like the ones you used. Check brand aliases and the number of failed answers separately.
 
 ## Reproducing a result
 

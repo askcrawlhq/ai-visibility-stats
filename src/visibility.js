@@ -5,7 +5,7 @@ import { BRAND_RULES, brandKey, brandMatcher, brandsFinder, bodyText, domainMatc
 import { wilson } from "./wilson.js";
 
 /** Bumped whenever a denominator, interval, matching rule or threshold changes. Same version, same results. */
-export const METHOD_VERSION = "1.2.0";
+export const METHOD_VERSION = "1.4.0";
 
 /** A rate needs at least 30 distinct answers. At 30, the widest Wilson interval is about ±17 points: enough to read the interval, not to rank. */
 export const MIN_SAMPLES = 30;
